@@ -1,5 +1,7 @@
 use std::{
-    collections::HashMap, fs::File, io::{Read, Result}
+    collections::HashMap,
+    fs::File,
+    io::{Read, Result},
 };
 
 fn main() -> Result<()> {
@@ -16,35 +18,34 @@ fn main() -> Result<()> {
     let order = ['r', 'o', 'y', 'g', 'b', 'v'];
     let mut counts: HashMap<char, usize> = HashMap::new();
     for c in input.chars() {
-        counts.entry(c).and_modify(|e| {*e += 1}).or_insert(1);
+        counts.entry(c).and_modify(|e| *e += 1).or_insert(1);
     }
 
     let mut new_order: Vec<char> = vec!['r'];
     for c in ['r', 'v', 'b', 'g', 'y', 'o'] {
-        let mut to_append = vec![c ; counts.get(&c).cloned().unwrap_or(0)];
+        let mut to_append = vec![c; counts.get(&c).cloned().unwrap_or(0)];
         new_order.append(&mut to_append);
     }
     println!("{:?}", new_order);
 
-
     let mut ans = 0;
     let mut pos: HashMap<char, usize> = HashMap::new();
-    for (i, c) in order.iter().enumerate(){
-        pos.insert(c.clone(), i + 1);
+    for (i, c) in order.iter().enumerate() {
+        pos.insert(*c, i + 1);
     }
     let mut infront: HashMap<(char, char), usize> = HashMap::new();
     for i in 0..6 {
         for j in (i + 1)..6 {
-            infront.insert((order[i].clone(), order[j].clone()), j - i);
+            infront.insert((order[i], order[j]), j - i);
         }
     }
     println!("{:?}", infront);
 
     let instructions: Vec<char> = new_order;
-    for i in 0..(instructions.len() - 1){
+    for i in 0..(instructions.len() - 1) {
         let from = instructions[i];
         let to = instructions[i + 1];
-        if infront.contains_key(&(from, to)){
+        if infront.contains_key(&(from, to)) {
             // If the next one is infront of it
             ans += infront.get(&(from, to)).unwrap();
         } else {
@@ -52,8 +53,6 @@ fn main() -> Result<()> {
             ans += 6 - pos.get(&from).unwrap() + pos.get(&to).unwrap();
         }
     }
-
-
 
     println!("ans: {}", ans);
     Ok(())
